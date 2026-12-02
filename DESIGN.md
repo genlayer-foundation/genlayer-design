@@ -51,11 +51,13 @@ direct download.
 | `fonts/Switzer-VariableItalic.ttf` | Body italic. |
 
 ### Logos & mark (use the SVG — never recreate in CSS text)
+Construction, proportions and clear space: [`guidelines/logo.md`](./guidelines/logo.md) (updated 2 Dec 2026).
+
 | File | Use |
 | --- | --- |
-| `assets/GenLayer_Logo_Black.svg` | Wordmark on light surfaces |
-| `assets/GenLayer_Logo_White.svg` | Wordmark on dark surfaces |
-| `assets/GenLayer_Logo_Black_Large.svg` | Hero-scale wordmark |
+| `assets/GenLayer_Logo_Black.svg` | Logo (mark + wordmark) on light surfaces |
+| `assets/GenLayer_Logo_White.svg` | Logo (mark + wordmark) on dark surfaces |
+| `assets/GenLayer_Logo_Black_Large.svg` | Hero-scale logo, white on a black plate |
 | `assets/GenLayer_Mark_Black.svg` | Triangle/hex mark, light bg |
 | `assets/GenLayer_Mark_White.svg` | Triangle/hex mark, dark bg |
 | `assets/gl-symbol-small.svg` | Favicon-scale mark |
@@ -268,6 +270,8 @@ See `guidelines/brand_voice.md` for the full rules and example lines.
 
 - The **Strong Mark** (triangle / hexagon) is the center of gravity — favicon to 1080px hero.
   Always from `assets/GenLayer_Mark_*.svg`. Place it prominently.
+- Built on one axis: sides at 64.3°, every gap the same width, the inner kite centred. In the logo
+  the mark is 1.55x the capital height. Full rules in [`guidelines/logo.md`](./guidelines/logo.md).
 - Sizes: `16–20px` inline · `24px` stat rows · `32–48px` badge clusters.
 - Tinted container pattern for small icons on busy surfaces: `padding: 6px;
   background: var(--gl-orange-lo|…); border-radius: 8px` (use the category tint).

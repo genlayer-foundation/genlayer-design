@@ -123,6 +123,7 @@ assets/                          ← logos, mark, icons, badges, textures, backg
 ui_kits/portal/Dashboard.html    ← full Portal app shell to fork
 ui_kits/marketing/HackathonPage.html  ← full dark marketing page to fork
 guidelines/brand_voice.md        ← condensed copy & casing rules
+guidelines/logo.md               ← logo construction, proportions, clear space (2 Dec 2026)
 guidelines/brand_guidelines_text.md   ← full brand guidelines extract
 guidelines/video/                ← video & motion: illustration, explainer films,
                                    launch motion, animated text (start at its README)
