@@ -1,3 +1,6 @@
+> Note (2 Dec 2026): the logo construction and proportions in this extract are superseded by
+> [`logo.md`](./logo.md). Everything else still applies.
+
 Brand Guidelines Document 	2025©	Nick Zoutendijk Graphic Design Studio
 
 -- 1 of 48 --

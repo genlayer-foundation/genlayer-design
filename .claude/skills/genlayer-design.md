@@ -71,7 +71,8 @@ These come from `DESIGN.md` §3–§9. Read them as hard constraints when genera
 
 ### Brand identity rules
 - **The Mark** (triangle/hexagon, `assets/GenLayer_Mark_{Black|White}.svg`) is the center of
-  gravity. Use the SVG — never recreate the wordmark in CSS text.
+  gravity. Use the SVG — never recreate the wordmark in CSS text. Construction and proportions:
+  `guidelines/logo.md` (updated 2 Dec 2026).
 - **The gradient** (`--gl-gradient`: pink → purple → blue, 135°) is for **dark surfaces**,
   often gently animated. Never flood a large surface with flat purple or pink.
 - **Category colors** are scoped: Builder = `--gl-orange`, Validator = `--gl-sky`,
