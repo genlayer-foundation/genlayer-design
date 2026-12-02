@@ -21,7 +21,7 @@ Always use these SVGs. Never redraw the mark or set the wordmark in live text.
 
 Two wings and an inner kite, mirrored on one vertical axis. Units below are for a mark 91.93 tall.
 
-- **Sides at 63°** from the baseline, so the top angle is 54°.
+- **Sides at 64.3°** from the baseline, so the top angle is 51.4°. Same angle and aspect ratio as the original mark.
 - **One gap.** The centre slit, the gaps between the kite and the wings, all measure 9.24 (about a tenth of the height).
 - **Parallel edges.** The kite's edges run parallel to the wings. The inner edges of each wing run parallel to its outer edge. The lower inner edges rise 1 for every 2 across.
 - **Centred.** The kite sits on the axis.
@@ -49,6 +49,5 @@ Black on light surfaces, white on dark ones. Nothing else.
 
 ## What changed on 2 December 2026
 
-1. **The kite was off-centre.** In the earlier files it sat 0.24 units left of the axis and leaned to one side, so the gaps around it ranged from 8.8 to 9.3. It is now centred and every gap matches the slit.
-2. **The sides open from 64.3° to 63°.** Height, slit and stroke weight stay the same. The mark is 5% wider.
-3. **The mark is smaller next to the wordmark.** It went from 2.1 to 1.55 times the capital height, so the name reads at small sizes such as a nav bar or a partner card.
+1. **The kite was off-centre.** In the earlier files it sat 0.24 units left of the axis and leaned to one side, so the gaps around it ranged from 8.8 to 9.3. It is now centred and every gap matches the slit. The angle and aspect ratio did not change.
+2. **The mark is smaller next to the wordmark.** It went from 2.1 to 1.55 times the capital height, so the name reads at small sizes such as a nav bar or a partner card.

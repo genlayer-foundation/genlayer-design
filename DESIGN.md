@@ -270,7 +270,7 @@ See `guidelines/brand_voice.md` for the full rules and example lines.
 
 - The **Strong Mark** (triangle / hexagon) is the center of gravity — favicon to 1080px hero.
   Always from `assets/GenLayer_Mark_*.svg`. Place it prominently.
-- Built on one axis: sides at 63°, every gap the same width, the inner kite centred. In the logo
+- Built on one axis: sides at 64.3°, every gap the same width, the inner kite centred. In the logo
   the mark is 1.55x the capital height. Full rules in [`guidelines/logo.md`](./guidelines/logo.md).
 - Sizes: `16–20px` inline · `24px` stat rows · `32–48px` badge clusters.
 - Tinted container pattern for small icons on busy surfaces: `padding: 6px;
