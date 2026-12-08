@@ -16,6 +16,7 @@ Always use these SVGs. Never redraw the mark or set the wordmark in live text.
 | `assets/GenLayer_Mark_Black.svg` | Mark alone, light surfaces |
 | `assets/GenLayer_Mark_White.svg` | Mark alone, dark surfaces |
 | `assets/gl-symbol-small.svg`, `assets/icons/gl-symbol-white.svg` | Mark for UI and favicon scale |
+| `assets/GenLayer_Logo_{Black,White}.png`, `assets/GenLayer_Mark_{Black,White}.png` | PNG copies for decks, documents and profile pictures |
 
 ## The mark
 
