@@ -55,10 +55,17 @@ direct download.
 | --- | --- |
 | `assets/GenLayer_Logo_Black.svg` | Wordmark on light surfaces |
 | `assets/GenLayer_Logo_White.svg` | Wordmark on dark surfaces |
-| `assets/GenLayer_Logo_Black_Large.svg` | Hero-scale wordmark |
+| `assets/GenLayer_Logo_Black_Large.svg` | Hero-scale wordmark, white on a black canvas |
 | `assets/GenLayer_Mark_Black.svg` | Triangle/hex mark, light bg |
 | `assets/GenLayer_Mark_White.svg` | Triangle/hex mark, dark bg |
 | `assets/gl-symbol-small.svg` | Favicon-scale mark |
+| `assets/GenLayer_Logo_{Black,White}.png` · `assets/GenLayer_Mark_{Black,White}.png` | Raster copies for decks, docs, avatars and partner kits |
+
+> **Logo refresh (Dec 2026).** These files match the cleaned-up logo on
+> <https://genlayer.com/brand>. The mark is now symmetrical: the inner shape is centred and
+> every gap is the same width. The name is bigger next to the mark, so the wordmark is wider
+> for the same height (viewBox `359.245 × 67.41`, about 5.3:1, up from 4.2:1). Size logos by
+> **height** and leave the width auto. Any copy of the logo made before this date is outdated.
 
 ### Icons (custom, thin-stroke, geometric)
 `assets/arrow-right.svg` · `assets/checkbox-circle.svg` · `assets/points-gradient-icon.svg`
