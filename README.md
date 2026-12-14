@@ -12,13 +12,14 @@ assisted project** — install it once and it applies everywhere.
 
 ### Option A — Install the Claude Code skills (recommended)
 
-The repo ships three [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills):
+The repo ships four [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills):
 
 | Skill | Covers |
 | --- | --- |
 | [`genlayer-design`](./.claude/skills/genlayer-design.md) | Interfaces — pages, dashboards, decks, mockups |
 | [`genlayer-video`](./.claude/skills/genlayer-video/SKILL.md) | Video & motion — explainer films, launch videos, animated text |
 | [`genlayer-partner-card`](./.claude/skills/genlayer-partner-card/SKILL.md) | The GenLayer \| partner card for every new partnership or collaboration |
+| [`genlayer-exchange-listing`](./.claude/skills/genlayer-exchange-listing/SKILL.md) | The "$GEN is live on &lt;exchange&gt;" launch video for every new exchange or DEX |
 
 Install them once at the user level — they auto-apply whenever you ask Claude to design,
 build, animate, or review in **any project** on your machine. No per-project `CLAUDE.md`
@@ -32,6 +33,8 @@ curl -fsSL --create-dirs "$RAW/genlayer-video/SKILL.md" -o ~/.claude/skills/genl
 for f in SKILL.md card.py reference/arbitrum_color.png reference/arbitrum_white.png; do
   curl -fsSL --create-dirs "$RAW/genlayer-partner-card/$f" -o ~/.claude/skills/genlayer-partner-card/$f
 done
+curl -fsSL https://codeload.github.com/genlayer-foundation/genlayer-design/tar.gz/main \
+  | tar -xz --strip-components=3 -C ~/.claude/skills genlayer-design-main/.claude/skills/genlayer-exchange-listing
 ```
 
 > Skills must live at `~/.claude/skills/<name>/SKILL.md`. A flat
@@ -45,9 +48,12 @@ fit"* — and Claude will pick up the right skill, fetch `DESIGN.md` or the
 [video guidelines](./guidelines/video/), and apply them.
 
 To update later, re-run the same commands. To uninstall, delete
-`~/.claude/skills/genlayer-design/`, `~/.claude/skills/genlayer-video/` and
-`~/.claude/skills/genlayer-partner-card/`. The partner card needs Python 3, Google Chrome
-and the licensed Suisse Intl Mono font (not in this repo; see its `SKILL.md`).
+`~/.claude/skills/genlayer-design/`, `~/.claude/skills/genlayer-video/`,
+`~/.claude/skills/genlayer-partner-card/` and `~/.claude/skills/genlayer-exchange-listing/`.
+The partner card needs Python 3, Google Chrome and the licensed Suisse Intl Mono font (not in
+this repo; see its `SKILL.md`). The exchange listing video needs Node 22+, Google Chrome,
+ffmpeg and the private **media pack** (licensed music, sound effects and fonts, not in this
+repo; ask the design team for `GL Exchange Listing Media Pack.zip`).
 
 ### Option B — Paste a snippet into the project's CLAUDE.md / AGENTS.md
 
@@ -113,6 +119,7 @@ and a theme toggle, so you can browse and theme the whole system from any one. `
 DESIGN.md                        ← single source of truth
 .claude/skills/genlayer-design.md ← Claude Code skill: interfaces (Option A above)
 .claude/skills/genlayer-video/   ← Claude Code skill: video & motion (Option A above)
+.claude/skills/genlayer-exchange-listing/ ← Claude Code skill: "$GEN is live on <exchange>" video + template
 colors_and_type.css              ← all tokens + @font-face + base styles
 components.css                   ← reusable, theme-aware gl-* component classes
 theme.css                        ← shared chrome (nav/hero/sections) + dark/light tokens
