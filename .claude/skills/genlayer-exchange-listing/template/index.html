@@ -1,0 +1,694 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"exchange","type":"enum","label":"Exchange","default":"binance","options":[{"value":"binance","label":"Binance"},{"value":"coinbase","label":"Coinbase"},{"value":"okx","label":"OKX"},{"value":"bitvavo","label":"Bitvavo"},{"value":"mexc","label":"MEXC"},{"value":"okxboost","label":"OKX Boost"},{"value":"bitget","label":"Bitget"},{"value":"bithumb","label":"Bithumb"},{"value":"kraken","label":"Kraken"},{"value":"kyberswap","label":"KyberSwap"},{"value":"pancakeswap","label":"PancakeSwap"},{"value":"gate","label":"Gate"},{"value":"kucoin","label":"KuCoin"},{"value":"aero","label":"Aero"},{"value":"okxboostokx","label":"OKX Boost (OKX app icon)"}]},
+    {"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"dark","label":"Black (all black)"},{"value":"light","label":"Grey (light box, blue inside)"}]},
+    {"id":"tile","type":"enum","label":"Icon placeholder","default":"app","options":[{"value":"none","label":"None (floating mark)"},{"value":"app","label":"Real app icon (vector rebuild)"},{"value":"dark","label":"Dark tile"},{"value":"white","label":"White tile"},{"value":"brand","label":"Brand-colour tile"}]},
+    {"id":"headline","type":"string","label":"Headline (empty = $GEN is live on <Exchange>)","default":""},
+    {"id":"pair","type":"string","label":"Pair (empty = exchange default; none for MEXC / OKX Boost)","default":""},
+    {"id":"opens","type":"string","label":"Status (no date)","default":"LIVE NOW"},
+    {"id":"market","type":"string","label":"Market (empty = exchange default)","default":""}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="logos.js"></script>
+    <style>
+      @font-face {
+        font-family: "Lineca";
+        src: url("assets/fonts/F37Lineca-VF.ttf") format("truetype");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "Suisse Mono";
+        src: url("assets/fonts/SuisseIntlMono-Regular.ttf") format("truetype");
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #000;
+      }
+
+      /* ---------- themes ---------- */
+      #root {
+        /* black: everything black */
+        --bg: #000;
+        --ink: #fff;
+        --muted: #8c8c8c;
+        --guide: #161616;
+        --frame: #000;
+        --lid: linear-gradient(200deg, #313131 0%, #1a1a1a 45%, #0c0c0c 100%);
+        --wall: linear-gradient(180deg, #232323 0%, #0e0e0e 50%, #050505 100%);
+        --bevel: rgba(255, 255, 255, 0.13);
+        --inside: linear-gradient(180deg, #161616 0%, #0b0b0b 100%);
+        --inside-edge: rgba(255, 255, 255, 0.07);
+        --shade: 0.55;
+        --mark-on-lid: #fff;
+        --shadow: rgba(255, 255, 255, 0);
+      }
+      #root[data-theme="light"] {
+        /* grey: a light box with GenLayer blue inside */
+        --bg: #f5f5f5;
+        --ink: #161616;
+        --muted: #6f6f6f;
+        --guide: #e2e2e2;
+        --frame: #c9c9c9;
+        --lid: linear-gradient(200deg, #ffffff 0%, #f3f3f3 45%, #e6e6e6 100%);
+        --wall: linear-gradient(180deg, #f1f1f1 0%, #e1e1e1 50%, #d3d3d3 100%);
+        --bevel: rgba(255, 255, 255, 0.95);
+        --inside: linear-gradient(180deg, #3533ff 0%, #110fff 50%, #0b09c9 100%);
+        --inside-edge: rgba(255, 255, 255, 0.18);
+        --shade: 0.22;
+        --mark-on-lid: #161616;
+        --shadow: rgba(0, 0, 0, 0.16);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Lineca", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .cam {
+        position: absolute;
+        inset: 0;
+        will-change: transform;
+      }
+      .mono {
+        font-family: "Suisse Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      /* ---------- shot 1: the box ---------- */
+      #cam1 {
+        transform-origin: 960px 418px;
+      }
+      #guide {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      #shadow {
+        position: absolute;
+        left: 610px;
+        top: 640px;
+        width: 700px;
+        height: 240px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, var(--shadow), rgba(0, 0, 0, 0));
+      }
+      #stage {
+        position: absolute;
+        left: 960px;
+        top: 540px;
+        width: 0;
+        height: 0;
+        perspective: 7000px;
+        transform-style: preserve-3d;
+      }
+      #cube {
+        --rx: -35.264deg;
+        --ry: -45deg;
+        --cy: 0;
+        --fold: 0;
+        --lift: 0;
+        --lidr: 0deg;
+        --my: 120;
+        --mz: 0;
+        --ms: 0.5;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+        transform: translateY(calc(var(--cy) * 1px)) rotateX(var(--rx)) rotateY(var(--ry));
+      }
+      .hold {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+      }
+      .leaf {
+        position: absolute;
+        left: -150px;
+        top: -150px;
+        width: 300px;
+        height: 300px;
+        transform-style: preserve-3d;
+      }
+      .out,
+      .in {
+        position: absolute;
+        inset: -1px;
+        border-radius: 9px;
+        backface-visibility: hidden;
+      }
+      .out {
+        background: var(--frame);
+      }
+      .out .panel {
+        position: absolute;
+        inset: 11px;
+        border-radius: 17px;
+        background: var(--wall);
+        box-shadow:
+          inset 0 0 0 1.5px var(--bevel),
+          inset 0 2px 0 var(--bevel);
+      }
+      .out .shade {
+        position: absolute;
+        inset: 0;
+        border-radius: 9px;
+        background: #000;
+      }
+      .in {
+        inset: 3px;
+        transform: rotateY(180deg) translateZ(1px);
+        background: var(--inside);
+        box-shadow:
+          inset 0 0 0 10px rgba(0, 0, 0, 0.18),
+          inset 0 0 0 11.5px var(--inside-edge);
+      }
+      /* walls hinge on their floor edge and fold flat outwards */
+      .wall .leaf {
+        transform-origin: 50% 100%;
+        transform: rotateX(calc(var(--fold) * -1deg));
+      }
+      .w0 {
+        transform: rotateY(0deg) translateZ(150px);
+      }
+      .w1 {
+        transform: rotateY(90deg) translateZ(150px);
+      }
+      .w2 {
+        transform: rotateY(180deg) translateZ(150px);
+      }
+      .w3 {
+        transform: rotateY(270deg) translateZ(150px);
+      }
+      /* light comes from the left: each wall darkens as it turns away */
+      .w0 .shade {
+        opacity: calc(var(--shade) * (0.5 - 0.5 * cos(var(--ry) + 0deg + 60deg)));
+      }
+      .w1 .shade {
+        opacity: calc(var(--shade) * (0.5 - 0.5 * cos(var(--ry) + 90deg + 60deg)));
+      }
+      .w2 .shade {
+        opacity: calc(var(--shade) * (0.5 - 0.5 * cos(var(--ry) + 180deg + 60deg)));
+      }
+      .w3 .shade {
+        opacity: calc(var(--shade) * (0.5 - 0.5 * cos(var(--ry) + 270deg + 60deg)));
+      }
+      /* lid lifts straight up and spins away */
+      .lid {
+        transform: translateY(calc(var(--lift) * -1px)) rotateY(var(--lidr));
+      }
+      .lid .leaf {
+        transform: rotateX(90deg) translateZ(150px);
+      }
+      .lid .panel {
+        background: var(--lid);
+      }
+      .floor .leaf {
+        transform: rotateX(-90deg) translateZ(150px);
+      }
+      .glmark {
+        position: absolute;
+        left: 98px;
+        top: 102px;
+        width: 104px;
+        height: 98px;
+        color: var(--mark-on-lid);
+        transform: rotate(45deg);
+      }
+      .glmark svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      /* billboard: undoes the box rotation so the exchange mark always faces camera */
+      #core {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+        transform: rotateY(calc(var(--ry) * -1)) rotateX(35.264deg)
+          translate3d(0, calc(var(--my) * 1px), calc(var(--mz) * 1px)) scale(var(--ms));
+      }
+      #xmark {
+        position: absolute;
+        opacity: 0;
+      }
+      /* Dec 14 (Pablo): the mark can sit in an icon placeholder (app-icon squircle) instead of floating */
+      #xmark .tile {
+        position: absolute;
+        inset: 0;
+        border-radius: 23%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #xmark .tile.dark {
+        background: linear-gradient(160deg, #262626 0%, #0b0b0b 100%);
+        box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.14), 0 60px 120px rgba(0, 0, 0, 0.6);
+      }
+      #xmark .tile.white {
+        background: linear-gradient(160deg, #ffffff 0%, #e4e4e4 100%);
+        box-shadow: 0 60px 120px rgba(0, 0, 0, 0.6);
+      }
+      #xmark .tile.brand {
+        background: var(--tile-bg);
+        box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.12), 0 60px 120px rgba(0, 0, 0, 0.6);
+      }
+      #xmark .tile.brand svg [fill],
+      #xmark .tile.brand svg,
+      #xmark .tile.recolour svg [fill],
+      #xmark .tile.recolour svg {
+        fill: var(--tile-fg) !important;
+      }
+      #xmark .tile.app {
+        background: var(--tile-bg);
+        box-shadow: 0 60px 120px rgba(0, 0, 0, 0.6);
+      }
+      /* a black app icon (OKX) needs a hairline so it doesn't vanish on black */
+      #xmark .tile.app.edge {
+        box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.16), 0 60px 120px rgba(0, 0, 0, 0.6);
+      }
+      #xmark .tile .tm {
+        width: 58%;
+        height: 58%;
+      }
+      #xmark svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+
+      /* notes: hairline + label, like the Vercel cube */
+      .note {
+        position: absolute;
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        opacity: 0;
+        will-change: transform;
+      }
+      .note.left {
+        flex-direction: row-reverse;
+        text-align: right;
+      }
+      .note .rule {
+        width: 80px;
+        height: 1.5px;
+        margin-top: 15px;
+        background: var(--ink);
+        flex-shrink: 0;
+      }
+      .note .k {
+        font-size: 26px;
+        line-height: 32px;
+      }
+      /* Dec 14 (Pablo): no F37 Lineca on the labels, everything mono caps */
+      .note .v {
+        margin-top: 6px;
+        font-size: 26px;
+        line-height: 32px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      /* ---------- shot 2: lockup, balanced on the rule at the centre ---------- */
+      #lockup {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      #lockup .logo {
+        position: absolute;
+        color: var(--ink);
+        opacity: 0;
+        will-change: transform;
+      }
+      #lockup .logo svg {
+        height: 100%;
+        width: auto;
+        display: block;
+      }
+      #lock-rule {
+        position: absolute;
+        left: 958px;
+        width: 4px;
+        border-radius: 2px;
+        background: var(--ink);
+      }
+      #headline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 650px;
+        text-align: center;
+        font-size: 88px;
+        line-height: 104px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+      #subline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 790px;
+        text-align: center;
+        font-size: 28px;
+        line-height: 34px;
+        color: var(--muted);
+      }
+      #headline .w,
+      #subline .w {
+        display: inline-block;
+        opacity: 0;
+        will-change: transform;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+      <!-- Shot 1 — the box: pull out, a quarter turn, it unfolds on the drop, the exchange comes out -->
+      <section id="shot-box" class="clip" data-start="0" data-duration="5.75" data-track-index="0">
+        <div class="cam shake">
+        <div id="cam1" class="cam">
+          <svg id="guide" viewBox="0 0 1920 1080" fill="none">
+            <polygon id="hex-guide" stroke="var(--guide)" stroke-width="1.5" />
+            <line id="v-guide" x1="960" y1="0" x2="960" y2="1080" stroke="var(--guide)" stroke-width="1.5" />
+          </svg>
+          <div id="shadow"></div>
+          <div id="stage">
+            <div id="cube">
+              <div class="hold floor"><div class="leaf"><div class="out"><div class="panel"></div></div><div class="in"></div></div></div>
+              <div class="hold wall w0"><div class="leaf"><div class="out"><div class="panel"></div><div class="shade"></div></div><div class="in"></div></div></div>
+              <div class="hold wall w1"><div class="leaf"><div class="out"><div class="panel"></div><div class="shade"></div></div><div class="in"></div></div></div>
+              <div class="hold wall w2"><div class="leaf"><div class="out"><div class="panel"></div><div class="shade"></div></div><div class="in"></div></div></div>
+              <div class="hold wall w3"><div class="leaf"><div class="out"><div class="panel"></div><div class="shade"></div></div><div class="in"></div></div></div>
+              <div id="core"><div id="xmark"></div></div>
+              <div class="hold lid">
+                <div class="leaf">
+                  <div class="out"><div class="panel"></div><div class="glmark" id="glmark"></div></div>
+                  <div class="in"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="note left" id="note-b" style="right: 1440px; top: 300px">
+            <div class="rule"></div>
+            <div>
+              <div class="k mono" id="nb-k">SPOT</div>
+              <div class="v mono" id="nb-v">GEN/USDT</div>
+            </div>
+          </div>
+          <div class="note" id="note-c" style="left: 1440px; top: 380px">
+            <div class="rule"></div>
+            <div>
+              <div class="k mono">TRADING</div>
+              <div class="v mono" id="nc-v">LIVE NOW</div>
+            </div>
+          </div>
+          <div class="note left" id="note-d" style="right: 1440px; top: 600px">
+            <div class="rule"></div>
+            <div>
+              <div class="k mono">DEPOSITS</div>
+              <div class="v mono">OPEN NOW</div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- Shot 2 — lockup slams on the hit -->
+      <section id="shot-lock" class="clip" data-start="5.75" data-duration="4.25" data-track-index="0">
+        <div class="cam shake">
+        <div id="cam2" class="cam">
+          <div id="lockup">
+            <div class="logo" id="gl-logo"></div>
+            <div id="lock-rule"></div>
+            <div class="logo" id="x-logo"></div>
+          </div>
+          <div id="headline"></div>
+          <div id="subline" class="mono"></div>
+        </div>
+        </div>
+      </section>
+
+      <!-- Music: ES "SUPERBOWL – Blue Steel" from 13.0 s, so its drop (15.0 s) lands on the unfold at 2.0 s.
+           128 BPM: beat 0.46875 s; the lockup cut (5.75 s) is the next big hit, 8 beats later. -->
+      <audio id="music" src="assets/music/superbowl-blue-steel-13s.wav" data-start="0" data-duration="10" data-volume="0.75" data-track-index="1"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":9.2,"v":1},{"t":10,"v":0}]}]}'></audio>
+      <!-- SFX: one per motion (times mirror the constants in the script) -->
+      <audio id="sfx-in" src="assets/sfx/deep-whoosh.wav" data-start="0" data-duration="0.75" data-media-start="0.15" data-volume="0.8" data-track-index="2"></audio>
+      <audio id="sfx-turn" src="assets/sfx/turn-click.wav" data-start="0.8125" data-duration="0.6" data-volume="0.7" data-track-index="3"></audio>
+      <audio id="sfx-lid" src="assets/sfx/lid-whoosh.wav" data-start="1.55" data-duration="1.3" data-volume="0.6" data-track-index="4"></audio>
+      <audio id="sfx-reveal" src="assets/sfx/reveal-impact.wav" data-start="1.75" data-duration="3" data-volume="0.9" data-track-index="5"></audio>
+      <audio id="sfx-note-0" src="assets/sfx/tap.wav" data-start="2.9375" data-duration="0.3" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="sfx-note-1" src="assets/sfx/tap.wav" data-start="3.40625" data-duration="0.3" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="sfx-note-2" src="assets/sfx/tap.wav" data-start="3.875" data-duration="0.3" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="sfx-push" src="assets/sfx/push-whoosh.wav" data-start="3.65" data-duration="2.2" data-volume="0.7" data-track-index="9"></audio>
+      <audio id="sfx-slam" src="assets/sfx/slam-impact.wav" data-start="5.65" data-duration="4.35" data-volume="1" data-track-index="10"></audio>
+      <audio id="sfx-word-0" src="assets/sfx/beeps.wav" data-start="6.6875" data-duration="0.11" data-media-start="0" data-volume="0.22" data-track-index="11"></audio>
+      <audio id="sfx-word-1" src="assets/sfx/beeps.wav" data-start="6.7575" data-duration="0.09" data-media-start="0.12" data-volume="0.22" data-track-index="12"></audio>
+      <audio id="sfx-word-2" src="assets/sfx/beeps.wav" data-start="6.8275" data-duration="0.13" data-media-start="0.21" data-volume="0.22" data-track-index="13"></audio>
+      <audio id="sfx-word-3" src="assets/sfx/beeps.wav" data-start="6.8975" data-duration="0.09" data-media-start="0.34" data-volume="0.22" data-track-index="14"></audio>
+      <audio id="sfx-word-4" src="assets/sfx/beeps.wav" data-start="6.9675" data-duration="0.11" data-media-start="0" data-volume="0.22" data-track-index="15"></audio>
+    </div>
+
+    <script>
+      const F = 1 / 30;
+      const D = 30 * F;
+      const D_LONG = 40 * F;
+      const BEAT = 60 / 128; // music tempo
+      const T_OPEN = 2.0; // the drop
+      const T_TURN = T_OPEN - 2 * BEAT;
+      const T_CUT = T_OPEN + 8 * BEAT; // next big hit
+      const END = 10;
+
+      const EX = {
+        binance: { name: "Binance", mark: { dark: "#F0B90B", light: "#F0B90B" }, markSize: 250, logoH: 128 },
+        coinbase: { name: "Coinbase", mark: { dark: "#0052FF", light: "#0052FF" }, markSize: 230, logoH: 104 },
+        okx: { name: "OKX", mark: { dark: "#FFFFFF", light: "#161616" }, markSize: 290, logoH: 116, app: { bg: "#000000", fg: "#ffffff", mark: "okxx", edge: true, size: 0.6 } },
+        bitvavo: { name: "Bitvavo", pair: "", mark: { dark: "#0051FF", light: "#0051FF" }, markSize: 270, logoH: 96, app: { bg: "#0051FF", fg: "#ffffff", size: 0.6 } },
+        // Nov 13 (Xavi): Bitget, Bithumb, Bitvavo, Kraken. Same rule as MEXC: no date, no pair, only LIVE NOW
+        bitget: { name: "Bitget", pair: "", mark: { dark: "#00F0FF", light: "#00B8C4" }, markSize: 250, logoH: 128, fit: 1.3, app: { bg: "#03F1FF", fg: "#000000", size: 0.66 } },
+        bithumb: { name: "Bithumb", pair: "", mark: { dark: "#FF6C00", light: "#FF6C00" }, markSize: 250, logoH: 124, fit: 1.2, app: { bg: "#ffffff", fg: "#FF6C00", size: 0.64 } },
+        kraken: { name: "Kraken", pair: "", mark: { dark: "#7132F5", light: "#7132F5" }, markSize: 260, logoH: 88, fit: 0.85, app: { bg: "linear-gradient(135deg, #A95BF8 0%, #7132F5 70%)", fg: "#ffffff", size: 0.62 } },
+        // Dec 14: Gate and KuCoin, same rule as Bitget: no date, no pair, only LIVE NOW. Gate's box mark keeps its green square
+        gate: { name: "Gate", pair: "", mark: { dark: "#0068FF", light: "#0068FF" }, markSize: 250, logoH: 86, fit: 0.95, app: { bg: "#ffffff", size: 0.7 } },
+        kucoin: { name: "KuCoin", pair: "", mark: { dark: "#00B47D", light: "#00B47D" }, markSize: 250, logoH: 108, fit: 1.2, app: { bg: "#00B47D", fg: "#ffffff", size: 0.62 } },
+        // Dec 14: Aero (Aerodrome + Velodrome) is a DEX: tradable, like KyberSwap. Box mark keeps its three colours
+        aero: { name: "Aero", headline: "$GEN is tradable on Aero", market: "", pair: "", noDeposits: true, mark: { dark: "#154AFA", light: "#154AFA" }, markSize: 250, fit: 1.25, app: { bg: "#ffffff", size: 0.66 } },
+        // Nov 16 (Ana): KyberSwap is a DEX aggregator: tradable, not listed. No market, no pair, no deposits
+        kyberswap: { name: "KyberSwap", headline: "$GEN is tradable on KyberSwap", market: "", pair: "", noDeposits: true, mark: { dark: "#31CB9E", light: "#31CB9E" }, markSize: 250, logoH: 150 },
+        pancakeswap: { name: "PancakeSwap", headline: "$GEN is tradable on PancakeSwap", market: "", pair: "", noDeposits: true, mark: { dark: "#1FC7D4", light: "#1FC7D4" }, markSize: 250, logoH: 84 },
+        // Nov 6 (Xavi): no date, no pair. MEXC = official mexc.com SVG
+        mexc: { name: "MEXC", pair: "", mark: { dark: "#3378FF", light: "#0057FF" }, markSize: 270, logoH: 84, app: { bg: "linear-gradient(135deg, #fafafa 0%, #e0e0e0 100%)", fg: "#004FE8", size: 0.7 } },
+        // OKX Boost has no logo of its own. Nov 19 (Pablo): OKX Wallet lockup and "OKX Wallet" in the text. No market, no pair, no deposits note: just live
+        okxboost: { name: "OKX Wallet Boost", logos: "okxwallet", market: "", pair: "", noDeposits: true, mark: { dark: "#FFFFFF", light: "#161616" }, markSize: 340, logoH: 92, fit: 0.88, app: { bg: "#9AED2C", fg: "#000000", mark: "okxx", size: 0.6 } },
+        // same, but the box gives the black OKX app icon instead of the green OKX Wallet one
+        okxboostokx: { name: "OKX Wallet Boost", logos: "okxwallet", market: "", pair: "", noDeposits: true, mark: { dark: "#FFFFFF", light: "#161616" }, markSize: 340, logoH: 92, fit: 0.88, app: { bg: "#000000", fg: "#ffffff", mark: "okxx", edge: true, size: 0.6 } },
+      };
+      // Dec 14 (Pablo: "the balancing of the GenLayer logo is not okay"): new 2 Dec master logo, and the partner
+      // logo is sized by its visible ink, not by hand: same optical weight as GenLayer (sqrt of ink area x BAL),
+      // never taller than the rule. Per exchange, "fit" nudges it (1 = automatic). logoH is no longer used.
+      const GL_H = 116; // GenLayer logo height (mark height) = separator height
+      const BAL = 0.8; // partner ink weight vs GenLayer ink weight
+      const GAP = 100;
+      const LOCK_Y = 440; // centre line of the lockup
+
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const exId = EX[vars.exchange] ? vars.exchange : "binance";
+      const theme = vars.theme === "light" ? "light" : "dark";
+      const ex = EX[exId];
+      const logoId = ex.logos || exId;
+      const pair = vars.pair || ("pair" in ex ? ex.pair : "GEN/USDT");
+      const opens = vars.opens || "LIVE NOW";
+      const market = vars.market || ("market" in ex ? ex.market : "SPOT");
+      const headline = vars.headline || ex.headline || `$GEN is live on ${ex.name}`;
+
+      const $ = (id) => document.getElementById(id);
+      $("root").dataset.theme = theme;
+      document.body.style.background = theme === "light" ? "#f5f5f5" : "#000";
+
+      // ---- content ----
+      $("glmark").innerHTML = LOGOS.genlayerMark;
+      const xm = $("xmark");
+      const tileOn = ["app", "dark", "white", "brand"].includes(vars.tile);
+      const big = (tileOn ? 250 : ex.markSize) * 3; // drawn at 3x so the push at camera stays sharp
+      // Dec 14 (Pablo): the mark comes out of the box as the exchange's REAL app icon (rebuilt in vector from the
+      // App Store icon: its background + its official mark). ex.app = { bg, fg (null = keep the mark's own colours), mark, edge }
+      const tileVar = ["app", "dark", "white", "brand"].includes(vars.tile) ? vars.tile : "none";
+      const app = ex.app || { bg: ex.mark.dark, fg: "#ffffff" };
+      const tile = tileVar === "app" ? "app" : tileVar;
+      const tileSvg = LOGOS[(tile === "app" && app.mark) || logoId].mark;
+      if (tile === "none") xm.innerHTML = LOGOS[logoId].mark;
+      else {
+        const bg = tile === "app" ? app.bg : ex.mark.dark.toUpperCase() === "#FFFFFF" ? "#ffffff" : ex.mark.dark;
+        const fg = tile === "app" ? app.fg || "" : bg === "#ffffff" ? "#000000" : "#ffffff";
+        const cls = tile === "app" ? `app${fg ? " recolour" : ""}${app.edge ? " edge" : ""}` : tile;
+        xm.innerHTML = `<div class="tile ${cls}" style="--tile-bg:${bg};--tile-fg:${fg}"><div class="tm" style="${tile === "app" && app.size ? `width:${app.size * 100}%;height:${app.size * 100}%` : ""}">${tileSvg}</div></div>`;
+      }
+      xm.style.color = ex.mark[theme];
+      Object.assign(xm.style, { width: big + "px", height: big + "px", left: -big / 2 + "px", top: -big / 2 + "px", transform: "scale(0.3333)" });
+
+      // lockup (Nov 6, Pablo): the WHOLE block (logo | rule | logo) is centred on the frame,
+      // measured on the visible ink of each logo (getBBox), not on the viewBox
+      const vb = (svg) => svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
+      // place a logo at viewBox height h; returns its visible ink box in px (relative to the element)
+      const place = (el, svg, h) => {
+        const [vx, vy, w0, h0] = vb(svg);
+        const k = h / h0;
+        el.innerHTML = svg;
+        Object.assign(el.style, { height: h + "px", width: w0 * k + "px" });
+        const bb = el.querySelector("svg").getBBox();
+        return { l: (bb.x - vx) * k, r: (bb.x + bb.width - vx) * k, t: (bb.y - vy) * k, b: (bb.y + bb.height - vy) * k };
+      };
+      // vertical: centre each logo on its ink, so descenders and padded viewBoxes don't push it off the line
+      const centreY = (el, ink) => (el.style.top = LOCK_Y - (ink.t + ink.b) / 2 + "px");
+      const RULE_W = 4;
+      const gl = place($("gl-logo"), LOGOS.genlayerLogo, GL_H);
+      const glWeight = Math.sqrt((gl.r - gl.l) * (gl.b - gl.t));
+      const xSvg = LOGOS[logoId].logo;
+      const probe = place($("x-logo"), xSvg, 100);
+      const pw = probe.r - probe.l, ph = probe.b - probe.t;
+      const xScale = Math.min((glWeight * BAL) / Math.sqrt(pw * ph), (GL_H * 0.8) / ph) * (ex.fit || 1);
+      const xl = place($("x-logo"), xSvg, 100 * xScale);
+      centreY($("gl-logo"), gl);
+      centreY($("x-logo"), xl);
+      const total = gl.r - gl.l + GAP + RULE_W + GAP + (xl.r - xl.l);
+      const x0 = 960 - total / 2;
+      const ruleX = x0 + (gl.r - gl.l) + GAP;
+      $("gl-logo").style.left = x0 - gl.l + "px";
+      $("lock-rule").style.left = ruleX + "px";
+      $("x-logo").style.left = ruleX + RULE_W + GAP - xl.l + "px";
+      Object.assign($("lock-rule").style, { height: GL_H + "px", top: LOCK_Y - GL_H / 2 + "px" });
+
+      // facts during the box: market (+ pair if any), trading live, deposits
+      $("nb-k").textContent = pair ? market : "MARKET";
+      $("nb-v").textContent = pair || market || "";
+      const opensTxt = opens;
+      $("nc-v").textContent = opensTxt;
+      const notes = [market && "#note-b", "#note-c", !ex.noDeposits && "#note-d"].filter(Boolean);
+
+      const words = (el, text) => {
+        el.innerHTML = "";
+        text.split(" ").forEach((w, i, a) => {
+          const s = document.createElement("span");
+          s.className = "w";
+          s.textContent = w;
+          el.appendChild(s);
+          if (i < a.length - 1) el.appendChild(document.createTextNode(" "));
+        });
+        return el.querySelectorAll(".w");
+      };
+      const hWords = words($("headline"), headline);
+      const sWords = words($("subline"), [market, pair, opens].filter(Boolean).join(" · ").replace(/\s+/g, " "));
+
+      // faint hexagon guide: the closed box seen corner-on (and the GEN token)
+      const R = 300;
+      $("hex-guide").setAttribute(
+        "points",
+        [0, 1, 2, 3, 4, 5]
+          .map((i) => {
+            const a = (Math.PI / 3) * i - Math.PI / 2;
+            return `${(960 + R * Math.cos(a)).toFixed(1)},${(540 + R * Math.sin(a)).toFixed(1)}`;
+          })
+          .join(" ")
+      );
+
+      // ---- timeline ----
+      const tl = gsap.timeline({ paused: true });
+      const enter = (el, t, from = { y: 24 }) => {
+        tl.set(el, { opacity: 1 }, t);
+        tl.fromTo(el, from, { x: 0, y: 0, scale: 1, duration: D, ease: "expo.out", immediateRender: false }, t);
+      };
+      const CUT_OUT = 10 * F;
+      const cutOut = (els, tCut, y = -80) => {
+        tl.fromTo(els, { y: 0 }, { y, duration: CUT_OUT, ease: "expo.in", immediateRender: false, overwrite: "auto" }, tCut - CUT_OUT);
+        tl.set(els, { opacity: 0 }, tCut);
+      };
+
+      // 0 — open tight on the lid, pull out while the box turns into its hero angle
+      tl.fromTo("#cam1", { scale: 2.3 }, { scale: 1, duration: D_LONG, ease: "expo.out" }, 0);
+      tl.fromTo("#cube", { "--ry": "-45deg" }, { "--ry": "45deg", duration: D, ease: "expo.out" }, 0);
+      tl.fromTo("#cam1", { scale: 1 }, { scale: 1.035, duration: T_CUT - D_LONG, ease: "none", immediateRender: false }, D_LONG);
+
+      // a quarter turn, like someone moving the box (two beats before the drop)
+      tl.fromTo("#cube", { "--ry": "45deg" }, { "--ry": "135deg", duration: D, ease: "expo.out", immediateRender: false }, T_TURN);
+
+      // the drop — the box unfolds flat, the lid lifts off, the exchange comes out
+      tl.set(["#hex-guide", "#v-guide"], { opacity: 0 }, T_OPEN);
+      tl.fromTo("#cube", { "--fold": 0 }, { "--fold": 68, duration: D_LONG, ease: "expo.out", immediateRender: false }, T_OPEN);
+      tl.fromTo("#cube", { "--lift": 0, "--lidr": "0deg" }, { "--lift": 1500, "--lidr": "60deg", duration: D_LONG, ease: "expo.out", immediateRender: false }, T_OPEN);
+      tl.fromTo("#cube", { "--ry": "135deg" }, { "--ry": "150deg", duration: T_CUT - D - T_OPEN - D, ease: "none", immediateRender: false }, T_OPEN + D);
+      tl.fromTo("#shadow", { scale: 1 }, { scale: 1.6, duration: D_LONG, ease: "expo.out", immediateRender: false }, T_OPEN);
+      tl.set("#xmark", { opacity: 1 }, T_OPEN);
+      tl.fromTo("#cube", { "--my": 120, "--ms": 0.5 }, { "--my": -190, "--ms": 1, duration: D_LONG, ease: "expo.out", immediateRender: false }, T_OPEN);
+
+      // impact shake on the drop and on the slam (fixed offsets, decaying)
+      const shake = (el, t, k = 1) => {
+        const pts = [[16, -9], [-12, 7], [8, -5], [-5, 3], [2, -1], [0, 0]];
+        pts.forEach(([x, y], i) => tl.to(el, { x: x * k, y: y * k, duration: 2 * F, ease: "none" }, t + i * 2 * F));
+      };
+      shake("#shot-box .shake", T_OPEN);
+
+      // the facts, on the beat, one by one
+      notes.forEach((n, i) => enter(n, T_OPEN + (2 + i) * BEAT));
+      // one tap per note: drop the taps of notes that are not shown
+      [0, 1, 2].slice(notes.length).forEach((k) => $("sfx-note-" + k)?.remove());
+
+      // push: the mark flies at camera, the opened box drops away — cut on the hit
+      const T_PUSH = T_CUT - D;
+      cutOut(notes, T_PUSH + 0.25);
+      tl.fromTo("#cube", { "--ms": 1, "--mz": 0 }, { "--ms": 9, "--mz": 700, duration: D, ease: "expo.in", immediateRender: false }, T_PUSH);
+      tl.fromTo("#cube", { "--cy": 0 }, { "--cy": 1400, duration: D, ease: "expo.in", immediateRender: false }, T_PUSH);
+
+      // shot 2 — lockup slams on the hit, then settles
+      tl.fromTo("#cam2", { scale: 1.12 }, { scale: 1, duration: D, ease: "expo.out" }, T_CUT);
+      tl.fromTo("#cam2", { scale: 1 }, { scale: 1.025, duration: END - T_CUT - D, ease: "none", immediateRender: false }, T_CUT + D);
+      enter("#gl-logo", T_CUT, { x: -90 });
+      enter("#x-logo", T_CUT, { x: 90 });
+      tl.fromTo("#lock-rule", { scaleY: 0 }, { scaleY: 1, duration: D, ease: "expo.out", immediateRender: false }, T_CUT);
+      shake("#shot-lock .shake", T_CUT, 0.8);
+      hWords.forEach((w, i) => enter(w, T_CUT + 2 * BEAT + i * 0.07));
+      sWords.forEach((w, i) => enter(w, T_CUT + 3 * BEAT + i * 0.05));
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
