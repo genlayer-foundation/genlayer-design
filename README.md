@@ -12,12 +12,13 @@ assisted project** — install it once and it applies everywhere.
 
 ### Option A — Install the Claude Code skills (recommended)
 
-The repo ships two [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills):
+The repo ships three [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills):
 
 | Skill | Covers |
 | --- | --- |
 | [`genlayer-design`](./.claude/skills/genlayer-design.md) | Interfaces — pages, dashboards, decks, mockups |
 | [`genlayer-video`](./.claude/skills/genlayer-video/SKILL.md) | Video & motion — explainer films, launch videos, animated text |
+| [`genlayer-partner-card`](./.claude/skills/genlayer-partner-card/SKILL.md) | The GenLayer \| partner card for every new partnership or collaboration |
 
 Install them once at the user level — they auto-apply whenever you ask Claude to design,
 build, animate, or review in **any project** on your machine. No per-project `CLAUDE.md`
@@ -28,6 +29,9 @@ edit, no copy-paste, no maintenance.
 RAW=https://raw.githubusercontent.com/genlayer-foundation/genlayer-design/main/.claude/skills
 curl -fsSL --create-dirs "$RAW/genlayer-design.md"     -o ~/.claude/skills/genlayer-design/SKILL.md
 curl -fsSL --create-dirs "$RAW/genlayer-video/SKILL.md" -o ~/.claude/skills/genlayer-video/SKILL.md
+for f in SKILL.md card.py reference/arbitrum_color.png reference/arbitrum_white.png; do
+  curl -fsSL --create-dirs "$RAW/genlayer-partner-card/$f" -o ~/.claude/skills/genlayer-partner-card/$f
+done
 ```
 
 > Skills must live at `~/.claude/skills/<name>/SKILL.md`. A flat
@@ -41,7 +45,9 @@ fit"* — and Claude will pick up the right skill, fetch `DESIGN.md` or the
 [video guidelines](./guidelines/video/), and apply them.
 
 To update later, re-run the same commands. To uninstall, delete
-`~/.claude/skills/genlayer-design/` and `~/.claude/skills/genlayer-video/`.
+`~/.claude/skills/genlayer-design/`, `~/.claude/skills/genlayer-video/` and
+`~/.claude/skills/genlayer-partner-card/`. The partner card needs Python 3, Google Chrome
+and the licensed Suisse Intl Mono font (not in this repo; see its `SKILL.md`).
 
 ### Option B — Paste a snippet into the project's CLAUDE.md / AGENTS.md
 
